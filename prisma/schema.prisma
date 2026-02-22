@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  role          Role      @default(USER)
+  phone         String?
+  address       String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relations
+  borrows       Borrow[]
+  notifications Notification[]
+}
+
+enum Role {
+  ADMIN
+  VOLUNTEER
+  USER
+}
+
+model Book {
+  id            String    @id @default(cuid())
+  isbn10        String?   @unique
+  isbn13        String?   @unique
+  title         String
+  subtitle      String?
+  authors       String    // Comma-separated list
+  publisher     String?
+  publicationDate DateTime?
+  description   String?
+  coverUrl      String?
+  pageCount     Int?
+  language      String?   @default("fr")
+  category      String?
+  location      String?   // Shelf location
+  status        BookStatus @default(AVAILABLE)
+  internalId    String?   // For books without ISBN
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relations
+  borrows       Borrow[]
+  bookCopies    BookCopy[]
+}
+
+enum BookStatus {
+  AVAILABLE
+  BORROWED
+  RESERVED
+  MAINTENANCE
+  LOST
+}
+
+model BookCopy {
+  id            String    @id @default(cuid())
+  bookId        String
+  copyNumber    Int
+  status        BookStatus @default(AVAILABLE)
+  barcode       String?
+  condition     String?   // Excellent, Good, Fair, Poor
+  purchaseDate  DateTime?
+  notes         String?
+  
+  // Relations
+  book          Book      @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  borrows       Borrow[]
+  
+  @@unique([bookId, copyNumber])
+}
+
+model Borrow {
+  id            String    @id @default(cuid())
+  userId        String
+  bookId        String
+  bookCopyId    String?
+  borrowDate    DateTime  @default(now())
+  dueDate       DateTime
+  returnDate    DateTime?
+  status        BorrowStatus @default(ACTIVE)
+  notes         String?
+  
+  // Relations
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book          Book      @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  bookCopy      BookCopy? @relation(fields: [bookCopyId], references: [id], onDelete: SetNull)
+  notifications Notification[]
+}
+
+enum BorrowStatus {
+  ACTIVE
+  RETURNED
+  OVERDUE
+  LOST
+}
+
+model Notification {
+  id            String    @id @default(cuid())
+  userId        String
+  type          NotificationType
+  message       String
+  isRead        Boolean   @default(false)
+  borrowId      String?
+  sentAt        DateTime  @default(now())
+  
+  // Relations
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  borrow        Borrow?   @relation(fields: [borrowId], references: [id], onDelete: SetNull)
+}
+
+enum NotificationType {
+  DUE_DATE_REMINDER
+  OVERDUE
+  BOOK_AVAILABLE
+  BORROW_CONFIRMATION
+  RETURN_CONFIRMATION
+  ADMIN_ALERT
+}
+
+model Setting {
+  id            String    @id @default(cuid())
+  key           String    @unique
+  value         String
+  description   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}

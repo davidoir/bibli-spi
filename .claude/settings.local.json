@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(test:*)",
+      "WebFetch(domain:www.npmjs.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:api.bnf.fr)",
+      "WebFetch(domain:api.gouv.fr)",
+      "WebFetch(domain:www.laprocure.com)",
+      "WebFetch(domain:doc.api.base-orb.fr)",
+      "WebFetch(domain:accueil.electre.com)",
+      "WebFetch(domain:dataservices.electre.com)",
+      "WebFetch(domain:www.dilicom.net)",
+      "WebFetch(domain:www.bnf.fr)",
+      "Bash(npm install:*)",
+      "Bash(npm run build:*)",
+      "Bash(npx next build:*)"
+    ]
+  }
+}
