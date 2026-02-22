@@ -15,7 +15,8 @@
       "WebFetch(domain:www.bnf.fr)",
       "Bash(npm install:*)",
       "Bash(npm run build:*)",
-      "Bash(npx next build:*)"
+      "Bash(npx next build:*)",
+      "Bash(ls:*)"
     ]
   }
 }
